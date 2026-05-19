@@ -30,6 +30,8 @@ interface QuizSidebarProps {
   setIsZenMode: (val: boolean) => void;
   resetProgress: () => void;
   isResetting: boolean;
+  availableTopics?: string[];
+  currentTopic?: string;
 }
 
 export default function QuizSidebar({
@@ -53,6 +55,8 @@ export default function QuizSidebar({
   setIsZenMode,
   resetProgress,
   isResetting,
+  availableTopics = [],
+  currentTopic,
 }: QuizSidebarProps) {
   return (
     <div
@@ -132,6 +136,56 @@ export default function QuizSidebar({
           ))}
         </div>
       </div>
+      {/* Topics if available */}
+      {availableTopics.length > 0 && (
+        <div style={{ marginBottom: "1.5rem" }}>
+          <h3 className="quiz-sidebar-title">Temas del Módulo</h3>
+          <div style={{ display: "flex", flexDirection: "column", gap: "0.375rem" }}>
+            <Link
+              href={`/quiz/${categoryId}`}
+              className="quiz-cat-link"
+              style={{
+                padding: "0.5rem 0.75rem",
+                borderRadius: "var(--radius-sm)",
+                fontSize: "0.8125rem",
+                fontWeight: !currentTopic ? 600 : 400,
+                color: !currentTopic ? "var(--accent-400)" : "var(--text-secondary)",
+                background: !currentTopic ? "rgba(45,212,191,0.08)" : "transparent",
+                border: !currentTopic ? "1px solid rgba(45,212,191,0.2)" : "1px solid transparent",
+                textDecoration: "none",
+                display: "block",
+                transition: "all 0.15s ease",
+              }}
+            >
+              📋 Todos los temas
+            </Link>
+            {availableTopics.map((topic) => (
+              <Link
+                key={topic}
+                href={`/quiz/${categoryId}?topic=${encodeURIComponent(topic)}`}
+                className="quiz-cat-link"
+                style={{
+                  padding: "0.5rem 0.75rem",
+                  borderRadius: "var(--radius-sm)",
+                  fontSize: "0.8125rem",
+                  fontWeight: topic === currentTopic ? 600 : 400,
+                  color: topic === currentTopic ? "var(--accent-400)" : "var(--text-secondary)",
+                  background: topic === currentTopic ? "rgba(45,212,191,0.08)" : "transparent",
+                  border: topic === currentTopic ? "1px solid rgba(45,212,191,0.2)" : "1px solid transparent",
+                  textDecoration: "none",
+                  display: "block",
+                  transition: "all 0.15s ease",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                📄 {topic}
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Theory & Modes Access */}
       <div style={{ marginBottom: "1.5rem" }}>

@@ -44,6 +44,8 @@ interface QuizClientProps {
   totalQuestionsInCategory?: number;
   initialCompletedCount?: number;
   isAdmin?: boolean;
+  availableTopics?: string[];
+  currentTopic?: string;
 }
 
 export default function QuizClient({
@@ -57,6 +59,8 @@ export default function QuizClient({
   totalQuestionsInCategory = 0,
   initialCompletedCount = 0,
   isAdmin = false,
+  availableTopics = [],
+  currentTopic,
 }: QuizClientProps) {
   const { addToast } = useToast();
   const [questions, setQuestions] = useState(initialQuestions);
@@ -307,6 +311,70 @@ export default function QuizClient({
   const selectedCareer = careers?.find((c) => c.id === selectedCareerId);
   const filteredCategories = selectedCareer?.categories || [];
 
+  if (!currentTopic && availableTopics.length > 1) {
+    return (
+      <div className="quiz-layout">
+        <div className="quiz-main" style={{ maxWidth: 850, margin: "0 auto", width: "100%", padding: "2rem 1rem" }}>
+          <div className="solid-card animate-fade-in" style={{ padding: "3rem 2rem", textAlign: "center" }}>
+            <div style={{ fontSize: "3rem", marginBottom: "1.5rem" }}>📚</div>
+            <h1 style={{ fontSize: "2rem", fontWeight: 800, marginBottom: "0.5rem" }}>
+              {categoryName}
+            </h1>
+            <p style={{ color: "var(--text-secondary)", marginBottom: "2.5rem", maxWidth: "500px", margin: "0.5rem auto 2.5rem" }}>
+              Esta categoría contiene muchas preguntas. Por favor, selecciona un tema para comenzar a estudiar de forma organizada.
+            </p>
+            
+            <div style={{ 
+              display: "grid", 
+              gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", 
+              gap: "1rem",
+              textAlign: "left"
+            }}>
+              {availableTopics.map((topic) => (
+                <Link 
+                  key={topic}
+                  href={`/quiz/${categoryId}?topic=${encodeURIComponent(topic)}`}
+                  className="solid-card hover-lift transition-all"
+                  style={{ 
+                    padding: "1.25rem", 
+                    display: "flex", 
+                    alignItems: "center", 
+                    gap: "1rem",
+                    border: "1px solid var(--bg-card-border)",
+                    background: "var(--bg-card-light)"
+                  }}
+                >
+                  <div style={{ 
+                    width: 40, 
+                    height: 40, 
+                    borderRadius: 10, 
+                    background: "var(--accent-500-10)", 
+                    display: "flex", 
+                    alignItems: "center", 
+                    justifyContent: "center",
+                    fontSize: "1.25rem"
+                  }}>
+                    📄
+                  </div>
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontWeight: 600, fontSize: "0.9375rem" }}>{topic}</div>
+                    <div style={{ fontSize: "0.75rem", color: "var(--text-tertiary)" }}>Cuestionario por tema</div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+
+            <div style={{ marginTop: "3rem" }}>
+              <Link href="/quiz" className="btn btn-ghost">
+                ← Volver al Menú
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (finished && total > 0) {
     return (
       <QuizResults
@@ -350,6 +418,8 @@ export default function QuizClient({
             setIsZenMode,
             resetProgress,
             isResetting,
+            availableTopics,
+            currentTopic,
           }}
         />
       )}
@@ -394,6 +464,7 @@ export default function QuizClient({
               {...{
                 careerName,
                 categoryName,
+                topicName: currentTopic,
                 isExamMode,
                 current,
                 total,

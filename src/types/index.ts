@@ -23,6 +23,7 @@ export interface Question {
   correctIndex: number;
   hint?: string | null;
   explanation?: string | null;
+  topic?: string | null;
   categoryId: string;
   createdAt: Date;
   updatedAt: Date;
@@ -35,6 +36,7 @@ export interface Category {
   description?: string | null;
   theory?: string | null;
   careerId: string;
+  career?: Career;
   createdAt: Date;
   updatedAt: Date;
 }

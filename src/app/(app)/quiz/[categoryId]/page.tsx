@@ -25,15 +25,18 @@ export async function generateMetadata({
 
 export default async function QuizPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ categoryId: string }>;
+  searchParams: Promise<{ topic?: string }>;
 }) {
   const { categoryId } = await params;
+  const { topic } = await searchParams;
   const session = await auth();
 
   if (!session?.user?.id) notFound();
 
-  let quizData = null;
+  let quizData: any = null; // Type will be inferred from service call or cast later
   let filteredCareers: any[] = [];
   let isAdmin = false;
   let hasError = false;
@@ -57,7 +60,8 @@ export default async function QuizPage({
     quizData = await quizService.getQuizData(
       categoryId,
       session.user.id,
-      isAdmin
+      isAdmin,
+      topic
     );
 
     if (!quizData || (quizData.questions.length === 0 && !quizData.category.theory)) {
@@ -117,7 +121,6 @@ export default async function QuizPage({
 
   return (
     <div>
-      {/* @ts-ignore - QuizClient migration pending */}
       <QuizClient
         questions={quizData.questions}
         theory={quizData.category.theory}
@@ -129,6 +132,8 @@ export default async function QuizPage({
         totalQuestionsInCategory={quizData.totalQuestionsInCategory}
         initialCompletedCount={quizData.initialCompletedCount}
         isAdmin={isAdmin}
+        availableTopics={quizData.availableTopics}
+        currentTopic={topic}
       />
     </div>
   );

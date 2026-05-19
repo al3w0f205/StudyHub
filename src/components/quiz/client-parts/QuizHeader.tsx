@@ -7,6 +7,7 @@ import React from "react";
 interface QuizHeaderProps {
   careerName: string;
   categoryName: string;
+  topicName?: string;
   isExamMode: boolean;
   current: number;
   total: number;
@@ -27,6 +28,7 @@ interface QuizHeaderProps {
 export default function QuizHeader({
   careerName,
   categoryName,
+  topicName,
   isExamMode,
   current,
   total,
@@ -61,6 +63,14 @@ export default function QuizHeader({
             <strong style={{ color: "var(--accent-400)" }}>
               {categoryName}
             </strong>
+            {topicName && (
+              <>
+                <span style={{ margin: "0 0.375rem" }}>/</span>{" "}
+                <span style={{ color: "var(--text-tertiary)", fontSize: "0.875rem" }}>
+                  {topicName}
+                </span>
+              </>
+            )}
           </Link>
         </div>
 

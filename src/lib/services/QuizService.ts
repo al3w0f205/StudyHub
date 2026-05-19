@@ -1,5 +1,5 @@
 import { BaseService } from "./BaseService";
-import { Question, Category } from "@/types";
+import { Question, Category, Career } from "@/types";
 import { encodeForensic } from "@/lib/forensic";
 
 export class QuizService extends BaseService {
@@ -62,9 +62,15 @@ export class QuizService extends BaseService {
   }
 
   /**
-   * Fetches a full category with questions and filters them based on user progress.
+   * Fetches a full category with questions and filters them based on user progress and optional topic.
    */
-  async getQuizData(categoryId: string, userId: string, isAdmin: boolean) {
+  async getQuizData(categoryId: string, userId: string, isAdmin: boolean, topic?: string): Promise<{
+    category: Category & { career: Career };
+    questions: Question[];
+    availableTopics: string[];
+    totalQuestionsInCategory: number;
+    initialCompletedCount: number;
+  } | null> {
     try {
       const category = await this.db.category.findUnique({
         where: { id: categoryId },
@@ -78,18 +84,30 @@ export class QuizService extends BaseService {
               correctIndex: true,
               hint: true,
               explanation: true,
+              // @ts-ignore - Topic field added in schema but Prisma Client needs regeneration
+              topic: true,
             },
           },
         },
       });
 
       if (!category) return null;
+      const cat = category as any;
+
+      // Extract unique topics for selection
+      const availableTopics = [...new Set(cat.questions.map((q: any) => q.topic).filter(Boolean))] as string[];
+
+      // Filter questions by topic if specified
+      let filteredQuestions = cat.questions;
+      if (topic) {
+        filteredQuestions = cat.questions.filter((q: any) => q.topic === topic);
+      }
 
       // Filter completed questions (where the latest response is correct)
       const userResponses = await this.db.questionResponse.findMany({
         where: {
           userId,
-          questionId: { in: category.questions.map((q) => q.id) },
+          questionId: { in: filteredQuestions.map((q: any) => q.id) },
         },
         orderBy: { createdAt: "desc" },
       });
@@ -104,14 +122,14 @@ export class QuizService extends BaseService {
       const completedQuestionIds = Object.keys(latestStatus).filter(
         (id) => latestStatus[id]
       );
-      const pendingQuestions = category.questions.filter(
-        (q) => !completedQuestionIds.includes(q.id)
+      const pendingQuestions = filteredQuestions.filter(
+        (q: any) => !completedQuestionIds.includes(q.id)
       );
 
       // Shuffle and Watermark
       const quizSeed = this.hashSeed(userId);
       const shuffled = this.seededShuffle(pendingQuestions, quizSeed).map(
-        (question) => {
+        (question: any) => {
           const options = (question.options as string[]).map((text, index) => ({
             text,
             isCorrect: index === question.correctIndex,
@@ -134,9 +152,10 @@ export class QuizService extends BaseService {
       );
 
       return {
-        category,
+        category: cat,
         questions: shuffled,
-        totalQuestionsInCategory: category.questions.length,
+        availableTopics: availableTopics.sort(),
+        totalQuestionsInCategory: filteredQuestions.length,
         initialCompletedCount: completedQuestionIds.length,
       };
     } catch (error) {

@@ -253,6 +253,10 @@ export async function runSeed() {
         categoryMap[catName] = category.id;
       }
 
+      // Extraer nombre del tema (topic) desde el nombre del archivo
+      const topicName = pathParts[pathParts.length - 1].replace(".json", "").replace(/_/g, " ");
+      const formattedTopic = topicName.charAt(0).toUpperCase() + topicName.slice(1);
+
       // Insert questions
       const questionsToCreate = preguntas
         .filter((p) => p.q && p.opts && p.opts.length >= 2)
@@ -265,6 +269,7 @@ export async function runSeed() {
             correctIndex: correctIndex,
             hint: p.hint || null,
             explanation: p.just || null,
+            topic: formattedTopic,
             categoryId: categoryMap[p.cat || "Varios"] || Object.values(categoryMap)[0],
           };
         })

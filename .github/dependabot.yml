@@ -1,0 +1,18 @@
+version: 2
+updates:
+  # Actualiza dependencias de Node.js (npm)
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: "next"
+        versions: [">= 17.0.0"] # Ejemplo: bloquear mayores si se desea
+  
+  # Actualiza Acciones de GitHub
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 3

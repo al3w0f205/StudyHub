@@ -1,0 +1,6 @@
+# Todos los archivos por defecto requieren revisión del propietario del repositorio
+*       @al3w0f205
+
+# Archivos específicos pueden tener revisores específicos (si el equipo crece)
+# .github/workflows/   @devops-lead
+# prisma/              @db-admin

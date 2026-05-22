@@ -37,7 +37,7 @@ jobs:
       NEXT_PUBLIC_TRANSFER_ACCOUNTS: "Mock Bank - 000000"
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v6
     
     - name: Use Node.js
       uses: actions/setup-node@v4
